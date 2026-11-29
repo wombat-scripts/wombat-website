@@ -42,6 +42,56 @@ permalink: /calculators/lvr/
           <div class="seg" id="l-mode" role="group" aria-label="Buying or refinancing">
             <button type="button" data-value="buy" aria-pressed="true">Buying</button>
             <button type="button" data-value="refi" aria-pressed="false">Refinancing / reviewing</button>
+            {# Courtney's final copy (30 Nov 2026) #}
+            <button type="button" data-value="savings" aria-pressed="false">Buying with savings</button>
+          </div>
+        </div>
+
+        <div id="l-sav-wrap" hidden>
+          {# Courtney's final copy (30 Nov 2026) #}
+          <p class="calc-field__hint" style="margin: 0 0 var(--space-4);">Enter what you've saved. We take stamp duty and buying costs out first, then show the LVR that's left.</p>
+
+          <div class="calc-field">
+            <div class="calc-field__head"><label for="l-savings-input">Total savings</label></div>
+            <div class="calc-affix">
+              <input class="calc-input" id="l-savings-input" type="text" inputmode="numeric" autocomplete="off" aria-label="Total savings">
+            </div>
+            <input class="calc-range" id="l-savings" type="range" min="0" max="1500000" step="5000" value="250000" aria-label="Total savings slider">
+          </div>
+
+          <div class="calc-field">
+            <div class="calc-field__head"><label>State</label></div>
+            <div class="seg" id="l-state" role="group" aria-label="State">
+              <button type="button" data-value="NSW" aria-pressed="true">NSW</button>
+            </div>
+            <p class="calc-field__hint">NSW homes only for now.</p>
+          </div>
+
+          <div class="calc-field">
+            <div class="calc-field__head"><label>First home buyer?</label></div>
+            <div class="seg" id="l-fhb" role="group" aria-label="First home buyer">
+              <button type="button" data-value="yes" aria-pressed="false">Yes</button>
+              <button type="button" data-value="no" aria-pressed="true">No</button>
+            </div>
+            <p class="calc-field__hint">Applies the NSW First Home Buyers Assistance Scheme for homes (not vacant land). Eligibility rules still apply.</p>
+          </div>
+
+          <div class="calc-field">
+            <div class="calc-field__head"><label for="l-fees-input">Buying costs allowance</label></div>
+            <div class="calc-affix">
+              <input class="calc-input" id="l-fees-input" type="text" inputmode="numeric" autocomplete="off" aria-label="Buying costs allowance">
+            </div>
+            <input class="calc-range" id="l-fees" type="range" min="0" max="20000" step="500" value="3000" aria-label="Buying costs allowance slider">
+            <p class="calc-field__hint">One allowance for legals and other buying costs. Stamp duty is worked out separately.</p>
+          </div>
+
+          <div class="calc-field">
+            <div class="calc-field__head"><label for="l-target-input">Target price (optional)</label></div>
+            <div class="calc-affix">
+              <input class="calc-input" id="l-target-input" type="text" inputmode="numeric" autocomplete="off" aria-label="Target price">
+            </div>
+            <input class="calc-range" id="l-target" type="range" min="0" max="3000000" step="10000" value="0" aria-label="Target price slider">
+            <p class="calc-field__hint">Leave at $0 to see the most you can pay at 80% LVR.</p>
           </div>
         </div>
 
@@ -93,7 +143,7 @@ permalink: /calculators/lvr/
       </div>
 
       {# ── Results ── #}
-      <div class="stack-lg">
+      <div class="stack-lg" id="l-std-results">
 
         <div class="calc-card">
           <div class="calc-hero-stat">
@@ -137,13 +187,59 @@ permalink: /calculators/lvr/
         </div>
 
       </div>
+
+      {# ── Buying with savings results ── #}
+      <div class="stack-lg" id="l-sav-results" hidden>
+        <div class="calc-card">
+          <div class="calc-hero-stat">
+            <span class="calc-hero-stat__label">Highest price at or under 80% LVR</span>
+            <span class="calc-hero-stat__value" id="l-sv-price">$0</span>
+            <p class="calc-hero-stat__note" id="l-sv-price-note"></p>
+          </div>
+          <div class="calc-stats">
+            <div class="calc-stat"><span class="calc-stat__label">Stamp duty</span><span class="calc-stat__value" id="l-sv-duty">$0</span></div>
+            <div class="calc-stat"><span class="calc-stat__label">Real deposit</span><span class="calc-stat__value" id="l-sv-deposit">$0</span></div>
+            <div class="calc-stat"><span class="calc-stat__label">Loan</span><span class="calc-stat__value" id="l-sv-loan">$0</span></div>
+          </div>
+          <div id="l-sv-target-box" hidden style="margin-top: var(--space-4);">
+            <div class="calc-stats">
+              <div class="calc-stat"><span class="calc-stat__label">LVR at your target price</span><span class="calc-stat__value" id="l-sv-t-lvr">-</span></div>
+              <div class="calc-stat"><span class="calc-stat__label">Extra savings for 20% deposit</span><span class="calc-stat__value" id="l-sv-t-short">$0</span></div>
+            </div>
+            <p class="calc-field__hint" id="l-sv-t-note" style="margin-top: var(--space-3);"></p>
+          </div>
+          <p style="margin-top: var(--space-4);"><strong id="l-sv-line"></strong></p>
+        </div>
+
+        <div class="calc-card" id="l-sv-table-wrap" hidden>
+          <h3>Price, duty and LVR side by side</h3>
+          <div style="overflow-x: auto;">
+            <table class="lvr-table">
+              <thead><tr><th scope="col">Price</th><th scope="col">Stamp duty</th><th scope="col">Real deposit</th><th scope="col">LVR</th></tr></thead>
+              <tbody id="l-sv-rows"></tbody>
+            </table>
+          </div>
+          <p class="calc-field__hint" style="margin-top: var(--space-4);">Duty uses the Revenue NSW general transfer duty rates for the 2026/2027 financial year (<a href="https://www.revenue.nsw.gov.au/taxes-duties-levies-royalties/transfer-duty/understanding-transfer-duty/calculate-transfer-duty" target="_blank" rel="noopener">source: Revenue NSW</a>). Rates change each 1 July.</p>
+        </div>
+
+        {# Courtney's final copy (30 Nov 2026) #}
+        <div class="calc-card">
+          <h3>What your savings actually get you</h3>
+          <ol class="stack">
+            <li><strong>Your savings aren't all deposit</strong><br>Stamp duty, legal fees and other buying costs come out first. What's left is your deposit, so the 20% line usually sits lower than people expect.</li>
+            <li><strong>Over 80% doesn't mean you can't buy</strong><br>It usually means lenders mortgage insurance (LMI) applies. LMI is a one-off premium that protects the lender, not you. It goes up as your LVR heads towards 95%, can often be added to the loan, and may come with a slightly higher rate.</li>
+            <li><strong>Two different numbers</strong><br>How much a lender will let you borrow and where your no-LMI line sits aren't the same thing. You can qualify for a bigger loan and still land above 80%.</li>
+            <li><strong>Work in banking or finance?</strong><br>Many lenders waive LMI up to 90% LVR for bank and finance staff. <a href="/articles/lmi-waiver-bank-employees/">See how the bank staff waiver works</a></li>
+          </ol>
+        </div>
+      </div>
     </div>
 
     <div class="calc-assumptions" data-reveal>
       <details>
         <summary>Assumptions behind this calculator</summary>
         <ul>
-          <li>LVR = loan ÷ property value. When buying, we assume the loan is price minus deposit, if some of your deposit goes to stamp duty and costs, your real LVR will be a touch higher.</li>
+          <li>LVR = loan ÷ property value. When buying, we assume the loan is price minus deposit, if some of your deposit goes to stamp duty and costs, your real LVR will be a touch higher. (switch to Buying with savings to see it)</li>
           <li>When refinancing, the lender's valuation is what counts, and it can come in below (or above) your estimate. this is often the make-or-break of a refinance.</li>
           <li>Band boundaries and their pricing effects vary by lender; 60/70/80/90 are the common tiers. LMI is typically required above 80% LVR unless waived.</li>
         </ul>
@@ -152,9 +248,27 @@ permalink: /calculators/lvr/
   </div>
 </section>
 
+{# Courtney's final copy (30 Nov 2026): CTA for Buying with savings mode. The shared CTA band is hidden in this mode so only one CTA shows. #}
+<section class="section book-band section--tight" id="l-sav-cta" hidden>
+  <div class="container">
+    <div class="grid grid--2" style="align-items: center;">
+      <div>
+        <h2>Not sure which side of the line you're on?</h2>
+        <p style="max-width: 55ch;">I'll run your savings, costs and income against real lender policy and show you where you land. Thirty minutes on Google Meet, no cost.</p>
+      </div>
+      <div class="cluster" style="justify-content: flex-end;">
+        <a class="btn btn--primary btn--lg" href="/book/">Book a Strategy Session <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="l-std-cta">
 {% include "calc-cta.njk" %}
+</div>
 
 {% block scripts %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
-<script src="/assets/js/calculators.js?v=20261014-1" defer></script>
+<script>window.WOMBAT_DUTY = {{ stampduty | dump | safe }};</script>
+<script src="/assets/js/calculators.js?v=20261130-1" defer></script>
 {% endblock %}
