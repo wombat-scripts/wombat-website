@@ -34,11 +34,27 @@ test('80% solver: $250k savings, $3k fees', () => {
   assert.strictEqual(E.solve80('NSW', 250000, 3000, true), 1031887);
 });
 
-test('80% solver inside FHB concession band', () => {
-  const p = E.solve80('NSW', 180000, 3000, true);
-  assert.strictEqual(p, 842936);
-  assert.strictEqual(cents(E.at('NSW', p, 180000, 3000, true).duty), 8412.67);
-  assert.strictEqual(E.solve80('NSW', 180000, 3000, false), 746170);
+test('80% solver: FHB under the exemption cap ($150k savings)', () => {
+  const p = E.solve80('NSW', 150000, 3000, true);
+  assert.strictEqual(p, 735000);
+  assert.strictEqual(E.at('NSW', p, 150000, 3000, true).duty, 0);
+});
+
+test('80% solver: FHB in the concession band ($200k savings, s78A(2))', () => {
+  const p = E.solve80('NSW', 200000, 3000, true);
+  assert.strictEqual(p, 893443);
+  const r = E.at('NSW', p, 200000, 3000, true);
+  assert.strictEqual(cents(r.duty), 18311.32);
+  assert.strictEqual(cents(E.dutyAt('NSW', p, false)), 34394.5);
+  assert.strictEqual(cents(r.deposit), 178688.68);
+  assert.ok(r.deposit >= 0.2 * p - 1e-9);
+  assert.ok(!(E.at('NSW', p + 1, 200000, 3000, true).deposit >= 0.2 * (p + 1) - 1e-9));
+});
+
+test('80% solver: FHB above the $1m cap equals non-FHB ($250k savings)', () => {
+  const p = E.solve80('NSW', 250000, 3000, true);
+  assert.strictEqual(p, 1031887);
+  assert.strictEqual(E.at('NSW', p, 250000, 3000, true).duty, 40622.5);
 });
 
 test('no solution when savings do not cover fees', () => {

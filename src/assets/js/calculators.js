@@ -1297,9 +1297,11 @@
       return duty;
     }
 
-    /* Duty after first-home buyer relief. In the concessional zone duty is
-       (full duty at the cut-off) x (V - exemptTo) / (taperTo - exemptTo) when
-       taperFromCap is set (NSW, Revenue NSW formula); otherwise a linear taper
+    /* Duty after first-home buyer relief. When taperFromCap is set (NSW) the
+       concessional zone uses Duties Act s78A(2):
+         duty = N - ((taperTo - V) / (taperTo - exemptTo) x D)
+       where N is full general duty at V and D is full general duty at exemptTo
+       (the $800k cap), rounded to the nearest cent. Otherwise a linear taper
        of full duty at V, which is only an approximation for QLD/VIC/WA. */
     function fhbDuty(code, V, isNew) {
       var st = DATA.states[code];
@@ -1311,9 +1313,15 @@
       if (cfg.newBuildExemptAll && isNew) return { duty: 0, note: cfg.note };
       if (V <= cfg.exemptTo) return { duty: 0, note: cfg.note };
       if (V <= cfg.taperTo) {
-        var t = (V - cfg.exemptTo) / (cfg.taperTo - cfg.exemptTo);
-        var ref = cfg.taperFromCap ? baseDuty(code, cfg.taperTo, true) : full;
-        return { duty: ref * t, note: cfg.note + ' (Concessional zone. this is an estimate; the official calculator gives the exact figure.)' };
+        var span = cfg.taperTo - cfg.exemptTo;
+        var conc;
+        if (cfg.taperFromCap) {
+          var D = baseDuty(code, cfg.exemptTo, true);
+          conc = Math.round((full - ((cfg.taperTo - V) / span) * D) * 100) / 100;
+        } else {
+          conc = full * ((V - cfg.exemptTo) / span);
+        }
+        return { duty: conc, note: cfg.note + ' (Concessional zone. this is an estimate; the official calculator gives the exact figure.)' };
       }
       return { duty: full, note: cfg.note };
     }

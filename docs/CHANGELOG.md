@@ -8,7 +8,7 @@ Format: most recent at top. Each entry: date, phase, summary, files touched.
 
 ## 2026-11-30. LVR calculator: Buying with savings mode
 
-Third mode on /calculators/lvr/: savings minus NSW stamp duty (FHB aware) and a fee allowance gives the real deposit, the highest price at or under 80% LVR, an optional target-price check and a price table. Reuses `dutyEngine`; new pure `savingsEngine`. Courtney's final copy (30 Nov 2026). Files: `src/calculators/lvr.njk`, `src/assets/js/calculators.js`, `src/_includes/css/styles.css`, `tests/savings-lvr.test.js`.
+Third mode on /calculators/lvr/: savings minus NSW stamp duty (FHB aware) and a fee allowance gives the real deposit, the highest price at or under 80% LVR, an optional target-price check and a price table. Reuses `dutyEngine`; new pure `savingsEngine`. Courtney's final copy (30 Nov 2026). Files: `src/calculators/lvr.njk`, `src/assets/js/calculators.js`, `src/_includes/css/styles.css`, `tests/savings-lvr.test.js`. NSW FHB concession in `fhbDuty` now uses the statutory Duties Act s78A(2) form (N − (1,000,000 − V)/200,000 × D), shared with /calculators/buying-costs/.
 
 ---
 
