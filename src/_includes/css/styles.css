@@ -3949,3 +3949,11 @@ body.piq-open #piq-stage > .ads-form__privacy,
   white-space: nowrap;
   border: 0;
 }
+
+/* LVR "Buying with savings" mode */
+#l-std-cta.is-savings .book-band { display: none; }
+.lvr-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.lvr-table th, .lvr-table td { padding: var(--space-2) var(--space-3); text-align: right; border-bottom: 1px solid rgba(30, 36, 48, 0.12); }
+.lvr-table thead th, .lvr-table tbody th { text-align: left; font-weight: 600; }
+.lvr-table tr.is-cross { background: rgba(196, 165, 116, 0.25); }
+.lvr-cross { display: block; font-size: 0.8rem; color: #8a4a34; font-weight: 600; }

@@ -6,6 +6,12 @@ Format: most recent at top. Each entry: date, phase, summary, files touched.
 
 ---
 
+## 2026-11-30. LVR calculator: Buying with savings mode
+
+Third mode on /calculators/lvr/: savings minus NSW stamp duty (FHB aware) and a fee allowance gives the real deposit, the highest price at or under 80% LVR, an optional target-price check and a price table. Reuses `dutyEngine`; new pure `savingsEngine`. Courtney's final copy (30 Nov 2026). Files: `src/calculators/lvr.njk`, `src/assets/js/calculators.js`, `src/_includes/css/styles.css`, `tests/savings-lvr.test.js`.
+
+---
+
 ## 2026-10-12. Property IQ accepts a suburb
 
 The address field takes a street or a suburb such as Gosford NSW. Up to three suburbs from the postcode list sit ahead of street suggestions. A bare postcode is refused. Once the report loads, the page says you can keep asking questions.

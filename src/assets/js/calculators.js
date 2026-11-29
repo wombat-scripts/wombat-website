@@ -878,7 +878,86 @@
       { max: 999, label: 'Over 90%',      desc: 'Possible, but pricier. fewer lenders, LMI, loadings.' }
     ];
 
+    /* ── Buying with savings mode ── */
+    var DUTY = window.WOMBAT_DUTY;
+    var sav = DUTY ? savingsEngine(DUTY) : null;
+    var sSavings = DUTY ? bindMoney('l-savings', 'l-savings-input', cb) : null;
+    var sFees    = DUTY ? bindMoney('l-fees', 'l-fees-input', cb) : null;
+    var sTarget  = DUTY ? bindMoney('l-target', 'l-target-input', cb) : null;
+    var sFhb     = DUTY ? bindSeg('l-fhb', cb) : null;
+    var sState   = DUTY ? bindSeg('l-state', cb) : null;
+
+    /* Courtney's final copy (30 Nov 2026). Do not reword without sign-off. */
+    var RESULT_LINES = [
+      { max: 80, text: 'Under 80%. No LMI on this one.' },
+      { max: 90, text: 'Over 80%, so LMI usually applies. If you work in banking or finance, it may be waived.' },
+      { max: 95, text: 'LMI applies and fewer lenders play here. Still doable with the right lender.' },
+      { max: Infinity, text: 'Most lenders stop at 95%. Worth a chat about your options.' }
+    ];
+    function pct1(r) { return (Math.round(r * 1000) / 10) + '%'; }
+    function lvrText(r) { return r === Infinity ? 'Savings don’t cover costs' : pct1(r); }
+
+    function updateSavings() {
+      var code = sState.value, isFhb = sFhb.value === 'yes';
+      var S = sSavings.value, fees = sFees.value, T = sTarget.value;
+      var P80 = sav.solve80(code, S, fees, isFhb);
+      var centre = T > 0 ? T : P80;
+      var res80 = P80 ? sav.at(code, P80, S, fees, isFhb) : null;
+
+      setText('l-sv-price', P80 ? fmt$(P80) : 'Not enough');
+      setText('l-sv-price-note', P80
+        ? 'The most you can pay and still sit at or under 80% LVR, after ' + fmt$(res80.duty) + ' stamp duty and ' + fmt$(fees) + ' of costs.'
+        : 'Your savings don’t cover stamp duty and costs at any price with a 20% deposit.');
+      setText('l-sv-duty', res80 ? fmt$(res80.duty) : '-');
+      setText('l-sv-deposit', res80 ? fmt$(res80.deposit) : '-');
+      setText('l-sv-loan', res80 ? fmt$(res80.loan) : '-');
+
+      var lineLvr = null;
+      var tBox = $('l-sv-target-box');
+      if (T > 0) {
+        var rt = sav.at(code, T, S, fees, isFhb);
+        lineLvr = rt.lvr;
+        var short = Math.max(0, 0.2 * T - rt.deposit);
+        setText('l-sv-t-lvr', lvrText(rt.lvr));
+        setText('l-sv-t-short', fmt$(short));
+        setText('l-sv-t-note', rt.deposit > 0
+          ? 'At ' + fmt$(T) + ' your real deposit is ' + fmt$(rt.deposit) + ' after ' + fmt$(rt.duty) + ' stamp duty and ' + fmt$(fees) + ' of costs.'
+          : 'At ' + fmt$(T) + ' stamp duty and costs use up all of your savings.');
+        tBox.hidden = false;
+      } else {
+        tBox.hidden = true;
+        if (res80) lineLvr = res80.lvr;
+      }
+      var line = lineLvr === null ? null : RESULT_LINES.find(function (l) { return lineLvr * 100 <= l.max + 1e-9; });
+      setText('l-sv-line', line ? line.text : '');
+
+      var tb = $('l-sv-table-wrap');
+      if (!centre) { tb.hidden = true; return; }
+      tb.hidden = false;
+      var t = sav.table(code, S, fees, isFhb, centre);
+      var html = '';
+      t.rows.forEach(function (r) {
+        var marks = [80, 85, 90, 95].filter(function (k) { return t.cross[k] === r.price; });
+        html += '<tr' + (marks.length ? ' class="is-cross"' : '') + '><th scope="row">' + fmt$(r.price) + '</th><td>' +
+          fmt$(r.duty) + '</td><td>' + (r.deposit > 0 ? fmt$(r.deposit) : '$0') + '</td><td>' + lvrText(r.lvr) +
+          (marks.length ? ' <span class="lvr-cross">first at or above ' + marks.join('%, ') + '%</span>' : '') + '</td></tr>';
+      });
+      $('l-sv-rows').innerHTML = html;
+    }
+
     function update() {
+      var savingsMode = mode.value === 'savings' && !!sav;
+      $('l-sav-wrap').hidden = !savingsMode;
+      $('l-sav-results').hidden = !savingsMode;
+      $('l-std-results').hidden = savingsMode;
+      $('l-sav-cta').hidden = !savingsMode;
+      $('l-std-cta').classList.toggle('is-savings', savingsMode);
+      if (savingsMode) {
+        $('l-buy-wrap').hidden = true;
+        $('l-refi-wrap').hidden = true;
+        updateSavings();
+        return;
+      }
       var buying = mode.value === 'buy';
       $('l-buy-wrap').hidden = !buying;
       $('l-refi-wrap').hidden = buying;
@@ -1242,6 +1321,55 @@
     return { bracketDuty: bracketDuty, baseDuty: baseDuty, fhbDuty: fhbDuty };
   }
   /* end dutyEngine */
+
+  /* Pure "buying with savings" maths (no DOM), shared by the LVR calculator and
+     tests/savings-lvr.test.js. Duty is looked up per state via dutyEngine, so
+     adding a state is a data change plus an entry in the UI state selector. */
+  function savingsEngine(DATA) {
+    var eng = dutyEngine(DATA);
+    function dutyAt(code, price, isFhb) {
+      var d = isFhb ? eng.fhbDuty(code, price, false).duty : eng.baseDuty(code, price, true);
+      return Math.max(0, d);
+    }
+    function at(code, price, savings, fees, isFhb) {
+      var duty = dutyAt(code, price, isFhb);
+      var deposit = savings - duty - fees;
+      var loan = price - deposit;
+      var lvr = deposit > 0 ? loan / price : Infinity;
+      return { price: price, duty: duty, deposit: deposit, loan: loan, lvr: lvr };
+    }
+    /* Highest whole-dollar price with positive real deposit and LVR <= 80%
+       (deposit >= 20% of price). Returns null when no price qualifies. */
+    function solve80(code, savings, fees, isFhb) {
+      function ok(P) {
+        var r = at(code, P, savings, fees, isFhb);
+        return r.deposit > 0 && r.deposit >= 0.2 * P - 1e-9;
+      }
+      if (!(savings > 0) || !ok(1)) return null;
+      var lo = 1, hi = Math.ceil(savings * 5) + 1;
+      while (hi - lo > 1) {
+        var mid = Math.floor((lo + hi) / 2);
+        if (ok(mid)) lo = mid; else hi = mid;
+      }
+      return lo;
+    }
+    /* Rows from centre - 200k to centre + 200k in 25k steps, plus the first
+       row at or above each of 80/85/90/95% LVR (null when not crossed). */
+    function table(code, savings, fees, isFhb, centre) {
+      var rows = [];
+      for (var p = centre - 200000; p <= centre + 200000; p += 25000) {
+        if (p > 0) rows.push(at(code, p, savings, fees, isFhb));
+      }
+      var cross = {};
+      [80, 85, 90, 95].forEach(function (t) {
+        var hit = rows.find(function (r) { return r.lvr * 100 >= t - 1e-9; });
+        cross[t] = hit ? hit.price : null;
+      });
+      return { rows: rows, cross: cross };
+    }
+    return { dutyAt: dutyAt, at: at, solve80: solve80, table: table };
+  }
+  /* end savingsEngine */
 
   /* ══════════════════════════════════════════════════════════════════════
      7. COST OF BUYING (stamp duty + upfront costs)
