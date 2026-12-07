@@ -6,11 +6,11 @@ Format: most recent at top. Each entry: date, phase, summary, files touched.
 
 ---
 
-## 2026-12-07. Design drift: Calendly colours, logo wordmark, tag contrast
+## 2026-12-07. Design drift: logo wordmark and tag contrast
 
-`/book/` passes cream, ink, and clay into the Calendly inline widget (`background_color`, `text_color`, `primary_color`) along with the existing hide flags. The event URL is unchanged. The logo wordmarks in the three SVGs are outlined from Kollektif Bold and Kollektif, so the lockup no longer falls back to a device serif when the SVG is an image. Legacy `--navy`, `--steel`, and `--gold` stay as documented warm aliases. The unused cold dark-mode palette is gone. Homepage article category labels use oak-deep so 12px text on cream clears 4.5:1. `/tools/` is still a 404; nothing on the site links there (the homepage Tools row is an anchor, and the calculators hub is `/calculators/`).
+The logo wordmarks in the three SVGs are outlined from Kollektif Bold and Kollektif, so the lockup no longer falls back to a device serif when the SVG is an image. Legacy `--navy`, `--steel`, and `--gold` stay as documented warm aliases. The unused cold dark-mode palette is gone. Homepage article category labels use oak-deep so 12px text on cream clears 4.5:1. The Calendly embed on `/book/` is unchanged: colour parameters are ignored on the current plan. `/tools/` is still a 404; nothing on the site links there (the homepage Tools row is an anchor, and the calculators hub is `/calculators/`).
 
-**Files changed:** `src/book.njk`, `src/assets/logo.svg`, `src/assets/logo-horizontal.svg`, `src/assets/logo-horizontal-white.svg`, `src/_includes/css/styles.css`
+**Files changed:** `src/assets/logo.svg`, `src/assets/logo-horizontal.svg`, `src/assets/logo-horizontal-white.svg`, `src/_includes/css/styles.css`
 
 ## 2026-11-30. LVR calculator: Buying with savings mode
 
