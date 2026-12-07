@@ -159,14 +159,16 @@ button {
   /* Colour .  Kitchen table (Type C, signed off) */
   --cream:       #f7f3ec;   /* table / page */
   --ink:         #1e2430;   /* primary text */
-  --oak:         #c4a574;   /* labels, rules, tickets */
-  --oak-deep:    #8a6a3e;   /* kicker, origin-story accent */
+  --oak:         #c4a574;   /* rules, tape, tickets. 2.1:1 on cream, so not for text */
+  --oak-deep:    #8a6a3e;   /* kickers and small labels. 4.5:1 on cream */
   --clay:        #8a4a34;   /* buttons, links */
   --card:        #efe6d4;   /* index cards, tickets, book band */
   --card-deep:   #e8dcc4;   /* lined notebook rules, tape */
 
-  /* Compatibility aliases .  leftover --navy/--steel usage maps to ink/oak,
-     never the old navy-blue palette. */
+  /* Legacy names kept so older templates do not change colour.
+     They are warm aliases, not a navy palette.
+     --navy and --navy-deep are ink. --steel is oak-deep.
+     --blue-light and --gold are oak. --blue-pale is card. */
   --navy:        var(--ink);
   --navy-deep:   var(--ink);
   --steel:       var(--oak-deep);
@@ -1198,19 +1200,6 @@ blockquote {
   color: var(--ink-muted);
   margin-top: var(--space-3);
 }
-
-/* Dark mode hook .  not enabled by default. Add `data-theme="dark"` on <html>
-   to activate. Kept minimal here; expand once the light scheme is locked. */
-[data-theme="dark"] {
-  --paper:      #0f1830;
-  --paper-warm: #14213d;
-  --paper-cool: #122035;
-  --ink:        #e6edf3;
-  --ink-soft:   #b6c2cc;
-  --ink-muted:  #8a96a3;
-  --line:       rgba(255, 255, 255, 0.08);
-}
-
 
 /* -----------------------------------------------------------------------------
    8. Calculators (/calculators/)
@@ -3261,7 +3250,7 @@ input[type="range"].calc-range::-moz-range-thumb {
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--oak);
+  color: var(--oak-deep);
   margin: 0 0 var(--space-2);
 }
 

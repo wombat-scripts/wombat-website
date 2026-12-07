@@ -6,6 +6,12 @@ Format: most recent at top. Each entry: date, phase, summary, files touched.
 
 ---
 
+## 2026-12-07. Design drift: Calendly colours, logo wordmark, tag contrast
+
+`/book/` passes cream, ink, and clay into the Calendly inline widget (`background_color`, `text_color`, `primary_color`) along with the existing hide flags. The event URL is unchanged. The logo wordmarks in the three SVGs are outlined from Kollektif Bold and Kollektif, so the lockup no longer falls back to a device serif when the SVG is an image. Legacy `--navy`, `--steel`, and `--gold` stay as documented warm aliases. The unused cold dark-mode palette is gone. Homepage article category labels use oak-deep so 12px text on cream clears 4.5:1. `/tools/` is still a 404; nothing on the site links there (the homepage Tools row is an anchor, and the calculators hub is `/calculators/`).
+
+**Files changed:** `src/book.njk`, `src/assets/logo.svg`, `src/assets/logo-horizontal.svg`, `src/assets/logo-horizontal-white.svg`, `src/_includes/css/styles.css`
+
 ## 2026-11-30. LVR calculator: Buying with savings mode
 
 Third mode on /calculators/lvr/: savings minus NSW stamp duty (FHB aware) and a fee allowance gives the real deposit, the highest price at or under 80% LVR, an optional target-price check and a price table. Reuses `dutyEngine`; new pure `savingsEngine`. Courtney's final copy (30 Nov 2026). Files: `src/calculators/lvr.njk`, `src/assets/js/calculators.js`, `src/_includes/css/styles.css`, `tests/savings-lvr.test.js`. NSW FHB concession in `fhbDuty` now uses the statutory Duties Act s78A(2) form (N − (1,000,000 − V)/200,000 × D), shared with /calculators/buying-costs/.
